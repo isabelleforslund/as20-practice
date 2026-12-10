@@ -1,9 +1,14 @@
                                                                                                            
 ----------------------------------
- FELSÖKNING AV NÄTVERKSANSLUTNING                                                                                                                
-----------------------------------                                                                                                                                                                                                                                     
+ FELSÖKNING AV NÄTVERKSANSLUTNING                         
+----------------------------------                                                                                        
+Långsam nedladdning
+-------------------------
+
 Är alla interface anslutna?
------------------------------
+	
+	Extra viktigt att NAT är uppe och används som default route för nedladdningen
+
    JA -> Gå till nästa fråga                                                                                                   
    NEJ -> Anslut: sudo nmcli device connect <interface-id>  
    	
@@ -15,10 +20,10 @@
 	Kolla profilerna i NetworkManager: nmcli -f NAME,UUID,TYPE,DEVICE connection show
 
 	Edast en profil existerar?
-	-> skapa separata profiler                                                                                       
-                                                                                                                        
-        LÄGG TILL                                                                                   
-                                                                                                                           
+	-> skapa separata profiler
+
+        LÄGG TILL PROFIL
+
         sudo nmcli connection add type ethernet \                                                                           
          	con-name <namn_anslutning> \                                                                                           
          	ifname <inteface_id> \                                                                                        
@@ -28,7 +33,7 @@
               	ipv6.method auto                                                                                            
                                                                                            
 	
-	MODIFIERA  
+	MODIFIERA PROFIL  
   	
 	sudo nmcli connection modify "existerande anslutsningsnamn" \
  		connection.interface-name <interface_id> \
@@ -37,3 +42,13 @@
   		ipv4.never-default yes \
   		ipv6.never-default yes
 
+-----------------
+
+
+Testa en annan nedladdningsserver
+
+	netselect-apt 
+
+Hittar snabbaste servern för nedladdning och uppdatering av debian.
+		
+Guide på https://linuxconfig.org/how-to-find-a-fastest-debian-linux-mirror-for-your-etc-apt-sources-list

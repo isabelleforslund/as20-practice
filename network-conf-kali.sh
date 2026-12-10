@@ -9,13 +9,13 @@ echo "--------------------------"
 echo "  VirtualBox -  Adaptrar"                                                                                                    
 echo "--------------------------"                                                                                                  
 #Adaptrarna är specifika för min Kali-maskin då dessa definiteras utanför operativsystemt
-echo "ADAPTER 1"
+echo "ADAPTER 1" #Internet för snabb nedladdning av filer, särskilt uppdateringar
 echo " Eth0 | NAT | virtio-net | Promiscous: Deny | MAC: 080027C62812"                                                       
 echo ""
-echo "ADAPTER 2"
+echo "ADAPTER 2" #Gör maskinen tillgängling på mitt LAN 
 echo " Eth1 | Bridged | Intel(R) Wi-Fi 6 AX201 260 Mh | virtio-net | Promiscuous: Deny | MAC: 08002731545F"                   
 echo""
-echo "ADAPTER 3"
+echo "ADAPTER 3" #För labb i en isolerad miljö, text med metasploitable 2
 echo " Eth2 | Internal | lab-net | IntelPro/1000 T Server | Promiscuous: Allow VMs | MAC: 08002722BC1D"
 echo ""
 echo ""
