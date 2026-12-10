@@ -1,24 +1,24 @@
-# Mina script från AS20 på Frans
+# Script från övningar i kursen applied script på Frans Shartau (plus lite annat som gjorts på vägen)
 
-_scrip.sh_
-Skriver ut information on systemet så som kernel, hårdvara, och minne. Visar även filsystemets struktur.
+__script.sh__
+Recon-skript som skriver ut inormation om systemet och användaren, kollar tjänster med root-privilegier samt inställning för process tracing.
 
 ![Skärmdump-script.sh](dump1.png)
 
-_network-conf-kali.md_
-Visar inställningar för min Kali VM i virtualbox samt konfigurationen av nätverket i Kali. 
+__network-conf-kali.md__
+Visar inställningar för min Kali VM i virtualbox samt nuvarande konfiguration av nätverksinterface i kali. 
 
 ![Skärmdump-network-konf](dump2.png)
 
-_felsok-network-kali.md_
-Början på en felsökningsgudie för Kali i VirtualBox
+__felsok-network-kali.md__
+Början på en felsökningsgudie för Kali i VirtualBox baserat på problem jag kört fast vid på vägen
 
 ![Skärmdum felsökning](dump-felsok.png)
 
-_screen-dumper_
-Enkelt skript för att ta en skärmdump och spara den i samma mapp som skriptet. 
+__screen-dumper__
+Enkelt skript för att ta en skärmdump och spara den som dump.png i samma mapp som skriptet. 
 
-!!! Skriver över existerande dump.png så kom ihåg att byta namn om det är nåt du vill spara.
+!!! Skriver över redan existerande dump.png
 
 
 
