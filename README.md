@@ -16,7 +16,7 @@ Början på en felsökningsgudie för Kali i VirtualBox baserat på problem jag 
 ![Skärmdum felsökning](dump-felsok.png)
 
 __screen-dumper__
-Enkelt skript för att ta en skärmdump och spara den som dump.png i samma mapp som skriptet. 
+Enkelt skript för att ta en skärmdump och spara den som dump.png
 
 !!! Skriver över redan existerande dump.png
 
