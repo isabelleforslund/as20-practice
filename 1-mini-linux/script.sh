@@ -15,7 +15,7 @@ uname -a
 #echo "-----------------"
 #ps -eo user=,comm=,args=
 
-print "\n--- Hårdvara ---\n"
+printf "\n--- Hårdvara ---\n"
 lscpu | grep "Model name"
 
 printf "\n--- Minne ---\n"

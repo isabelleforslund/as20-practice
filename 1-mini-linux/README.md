@@ -3,7 +3,7 @@
 __script.sh__
 Recon-skript som skriver ut inormation om systemet och användaren, kollar tjänster med root-privilegier samt inställning för process tracing.
 
-![Skärmdump-script.sh](dump1.png)
+![Skärmdump-script.sh](dump.png)
 
 __network-conf-kali.md__
 Visar inställningar för min Kali VM i virtualbox samt nuvarande konfiguration av nätverksinterface i kali. 
