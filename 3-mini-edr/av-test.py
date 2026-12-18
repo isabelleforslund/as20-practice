@@ -18,8 +18,9 @@ EICAR_FILE = Path(__file__).with_name("eicar.com")
 
 
 def main() -> None:
+    print("")
     print("=== Övning 3: EICAR / AV-test ===")
-
+    print("")
     # 1) Miljökontroll
     system = platform.system()
     print("===============================================================")
@@ -58,6 +59,7 @@ def main() -> None:
     print("===============================================================")
     print("Kollar fil...")
     time.sleep(2)
+    print("")
 
     # 5) Kontrollera om filen finns kvar och har rätt innehåll.
     try:
