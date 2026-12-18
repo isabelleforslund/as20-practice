@@ -19,6 +19,7 @@ EICAR_FILE = Path(__file__).with_name("eicar.com")
 
 def main() -> None:
     print("=== Övning 3: EICAR / AV-test ===")
+
     # 1) Miljökontroll
     system = platform.system()
     print("===============================================================")
@@ -57,24 +58,24 @@ def main() -> None:
     print("===============================================================")
     print("Kollar fil...")
     time.sleep(2)
+
     # 5) Kontrollera om filen finns kvar och har rätt innehåll.
     try:
         if not EICAR_FILE.exists():
-            print("!!! Filen finns inte kvar")
-            print("!!! Fil troligen borttagen/karantänad av Defender.")
+            print("!!! Filen finns inte kvar -> Defender funkar som förväntat")
             print("")
-            print("--- Din AV/EDR-lösning fungerar som förväntat")
             return
-
         content = EICAR_FILE.read_text(encoding="ascii")
         if content == EICAR_STRING:
-            print("RESULTAT: Filen finns kvar och innehållet är oförändrat.")
-            print("Kontrollera Defender-inställningar/manuellt skydd.")
+            print("!!! Filen finns kvar och innehållet är oförändrat.")
+            print("!!! Kontrollera Defender-inställningar/manuellt skydd.")
         else:
-            print("RESULTAT: Filen finns kvar men innehållet har ändrats.")
+            print("!!! Filen finns kvar men innehållet har ändrats.")
     except Exception as error:
-        print("RESULTAT: Kunde inte läsa filen (kan vara karantänad/låst av Defender).")
+        print("!!! Kunde inte läsa filen -> Defender funkar som förväntat")
+        print("")
         print(f"Fel: {error}")
+        print("")
 
 
 if __name__ == "__main__":
