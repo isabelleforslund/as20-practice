@@ -1,0 +1,14 @@
+# IDE / editor
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS / misc
+.DS_Store
+*.swp
