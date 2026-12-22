@@ -10,8 +10,14 @@ Det här repot innehåller lösningarna för övningarna i kursen Applied Script
 
 ## Översikt
 
-- **Övning 1:** skript som skriver ut systeminformation; README och skärmdump finns i katalogen.
-- **Övning 2:** visar gränsen för rainbow tables (CrackStation), genererar 10 säkra MD5-hashar med `safe-hash.py` och knäcker egna hashar med `hashcat` via `crack-hash.sh`. Bonus 1: `solve-pin2.py` löser SSM-PIN2 genom att läsa `func.js` och testa rätt hashkedja utan hårdkodat facit.
-- **Övning 3:** skapar en EICAR-testfil på Windows, verifierar Defender-reaktion och hämtar telemetri (Event ID 1116/1117) med PowerShell.
+### Övning 1
+Skript som skriver ut systeminformation; README och skärmdump finns i katalogen. 
+Bonus 1: Förenklad funktionalitet från LinPEAS inkorporerat i skriptet
+Bonus 2: Verifiering med SSH-nyckel
+### Övning 2 
+Visar gränsen för rainbow tables (CrackStation), genererar 10 säkra MD5-hashar med `safe-hash.py` och knäcker egna hashar med `hashcat` via `crack-hash.sh`.
+Bonus 1: `solve-pin2.py` löser SSM-PIN2 genom att läsa `func.js` och testa rätt hashkedja utan hårdkodat facit.
+### Övning 3
+Skapar en EICAR-testfil på Windows, verifierar Defender-reaktion och hämtar telemetri (Event ID 1116/1117) med PowerShell.
 
 Varje övningskatalog har en egen README med filer, körinstruktioner och resultat/skärmdumpar.
