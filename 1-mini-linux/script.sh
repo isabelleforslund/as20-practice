@@ -6,11 +6,11 @@ hostname
 
 printf "\n--- System & Kernel ---\n"
 uname -a
-#Funnet i linpeas och lyssnar på sockets i systemet ej nätverket
+# Found in LinPEAS: listens on local sockets, not the network
 #echo "Lyssnande sockets - Unix"
 #echo "------------------------"
 #ss -xlp -H state listening
-#Funnet i linpeas
+# Found in LinPEAS
 #echo "Aktiva processer"
 #echo "-----------------"
 #ps -eo user=,comm=,args=
@@ -28,51 +28,51 @@ df
 printf "\n--- Aktiv användare ---\n"
 whoami
 
-#visar vilka användare som är online samt information om sessionen
+# Shows which users are online and information about their sessions
 printf "\n--- Online ---\n"
 w
 
-# Förenklad check från Linpeas för att identifiera aktiva tjänster med root-privilegier
-# Tjänster med root-access skrivs ut så användaren kan utvärdera om behörigheten är rimlig eller ej
+# Simplified check from LinPEAS to identify active services running with root privileges
+# Services with root access are printed so the user can assess whether the privilege is reasonable
 printf "\n--- Tjänster som kör root ---\n"
-#Använder kommandot systemctl och listar kända system begränsat till tjänster med status running. Skickar sedan vidare till nästa kommando -awk. 
+# Uses systemctl to list known units limited to services with status "running", then pipes to awk
 systemctl list-units --type=service --state=running --no-legend --no-pager |
 
-#awk läser indata rad för rad, $1 skriver ut första fältet på raden. Skickar sedan vidare till while-loopen. 
+# awk reads input line by line; $1 prints the first field, then pipes to the while loop
 awk '{print $1}' |
 
-#while-loop som läser indata och behandlar \ som vanligt tecken. Sparar inläst rad i variablen "service".
+# while loop reads input and treats "\" as a normal character; stores each line in the "service" variable
 while read -r service; do 
-#skapar variabel user
-#tar indata rad för rad från awk och kör kommandot systemctl show
-#-p anger vad som ska hämtas, i vårt fall user. --value anger att vi endas vill se väret på det som hämtas
+    # Create the user variable
+    # Read input line by line from awk and run systemctl show
+    # -p specifies which property to fetch (User); --value returns only the value
     user=$(systemctl show "$service" -p User --value)
-#Anger villkoret att om värdet på $user har längden noll ska värdet sättas som root
-#Detta ser till att skriptet inte missar något bara för att fältet är tomt
+    # If $user is empty, treat it as root
+    # This prevents missing services just because the field is empty
     if [ -z "$user" ]; then
         user="root"
     fi
 
-#Villkor som jämför strängar och markerar för vidare granskning om värdet i user == root
-#Skriver ut de tjänster som identifierats och avslutar sedan loopen. 
-if [ "$user" = "root" ]; then
+    # Compare the value and flag for review if user == root
+    # Print matching services, then end the loop
+    if [ "$user" = "root" ]; then
         printf "[GRANSKA] %s runs as root\n" "$service"
     fi
     done
 
-# Linpeas-funktion som kollar inställningar för processer att spåra andra processer
+# LinPEAS-inspired check for process tracing settings
 printf "\n--- Ptrace scope ---\n"
 
-#Skapar variabeln ptrace_scope och läser in värdet av inställningen  
+# Create the ptrace_scope variable and read the setting value
 ptrace_scope=$(cat /proc/sys/kernel/yama/ptrace_scope 2>/dev/null)
-#Jämför värdet med värdet för olika inställningar och skriver ut vad betyder
+# Compare the value against known settings and print what it means
 if [ -z "$ptrace_scope" ]; then
-	#Svar vid tom sträng
+    # Response when the value is empty
     printf "[OKÄND] Kunde inte läsa ptrace_scope\n"
 elif [ "$ptrace_scope" -eq 0 ]; then
-#markerar värde noll för vidare granskning
+    # Flag value 0 for review
     printf "[GRANSKA] ptrace_scope är 0 - obegränsad process tracing\n"
 else
-#Övriga värden skrivs ut och markeras som ok
+    # Other values are printed and marked as OK
     printf "[OK] ptrace_scope är satt till %s\n" "$ptrace_scope"
 fi
