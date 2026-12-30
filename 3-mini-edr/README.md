@@ -11,6 +11,7 @@ VirusTotal via deras API.
 - `av-test.py` – skapar EICAR-testfilen, skriver ut SHA-256/VirusTotal-länk och kontrollerar resultatet.
 - `get-telemetry.ps1` – hämtar de senaste Defender-händelserna (Id 1116/1117) med `Get-WinEvent`.
 - `vt-lookup.py` – Bonus 1: slår upp en SHA-256-hash hos VirusTotal (API v3).
+- `../.github/workflows/malware-scan.yml` – Bonus 2: ClamAV-scan på push/pull_request mot `main`.
 - `dump.png` – terminalutskrift från körningen av `av-test.py`.
 - `dump2.png` – verifiering av EICAR-hashen på VirusTotal.
 - `dump3.png` – Defender-logg för händelse-ID **1116** (hot upptäckt).
@@ -149,3 +150,52 @@ VirusTotal  : https://www.virustotal.com/gui/file/275a021bbfb6489e54d471899f7db9
 Felfallen testades också: ogiltigt hashformat, saknad `VT_API_KEY`, okänd hash
 (404) och fel nyckel (401). Exakta detektionssiffror kan ändras över tid eftersom
 VirusTotal uppdaterar sina analyser.
+
+## Bonus 2 – GitHub Actions CI Pipeline (ClamAV)
+
+Workflow-filen [`.github/workflows/malware-scan.yml`](../.github/workflows/malware-scan.yml)
+körs automatiskt vid `push` och `pull_request` mot `main` och gör tre saker:
+
+1. Checkar ut koden (`actions/checkout@v4`).
+2. Installerar ClamAV och uppdaterar signaturdatabasen (`apt-get install clamav clamav-daemon`, stoppar `clamav-freshclam` och kör `freshclam`).
+3. Skannar hela repot med:
+
+```bash
+clamscan -r -i . --exclude-dir='^\.git$'
+```
+
+`clamscan` avslutar med **exit 1** vid träff, vilket gör att steget och jobbet
+misslyckas. **Exit 0** betyder inga träffar och kontrollen passerar.
+
+### Ruleset på `main`
+
+För att kunna använda repository rulesets gjordes repot publikt (GitHub kräver
+publikt repo eller Pro-plan för rulesets). Rulesetet **Protect main** är aktivt
+(`enforcement: active`) och gäller `refs/heads/main`:
+
+- **Require a pull request before merging** – inga direkta pushar till `main`.
+- **Require status checks to pass** – statuskontrollen **ClamAV Scan** måste vara grön innan merge.
+- Inga bypass-aktörer är konfigurerade.
+
+Ruleset: <https://github.com/isabelleforslund/as20-practice/rules/30884118>
+
+### EICAR-strängen i `av-test.py`
+
+`av-test.py` bygger EICAR-teststrängen av två delsträngar i Python-koden (i
+minnet blir det fortfarande exakt 68 tecken med samma SHA-256). Det gör att
+ClamAV kan skanna hela repot utan undantag – annars skulle den egna
+teststrängen i källkoden larma varje gång.
+
+### Verifiering med test-PR
+
+Workflow-filen lades in via PR #25 där **ClamAV Scan** passerade. Därefter
+testades att ruleset faktiskt blockerar en PR med EICAR-teststrängen:
+
+| Steg | Branch/commit | Resultat |
+|---|---|---|
+| 1. Testfil med EICAR läggs till | `test/eicar-malware-scan`, commit `b0bf2b2` (`test-eicar.txt`) | Run [52735621608](https://github.com/isabelleforslund/as20-practice/actions/runs/52735621608) **misslyckades**: `./test-eicar.txt: Eicar-Signature FOUND`, `Infected files: 1`, `Process completed with exit code 1`. PR-kontrollen **ClamAV Scan: fail** och `mergeStateStatus: BLOCKED` – merge-knappen blockeras av den krävda statuskontrollen. |
+| 2. Testfilen tas bort | Samma branch, commit `f3757e4` | Run [52735779509](https://github.com/isabelleforslund/as20-practice/actions/runs/52735779509) **lyckades**: **ClamAV Scan: pass** och `mergeStateStatus: CLEAN`. |
+
+Test-PR:en är [PR #26](https://github.com/isabelleforslund/as20-practice/pull/26) och
+stängdes utan merge efter verifieringen; branchen `test/eicar-malware-scan` finns
+kvar som bevis (slutläget på branchen saknar EICAR-filen).
