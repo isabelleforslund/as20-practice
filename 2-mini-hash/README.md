@@ -8,8 +8,10 @@
 - `my_passwords.txt` – 10 MD5-hashar genererade av `safe-hash.py` (det enda genererade dokumentet).
 - `crack-hash.sh` – kör hashcat (MD5, mask-attack) mot en hashfil.
 - `solve-pin2.py` – Bonus 1 (SSM-PIN2): löser uppgiften genom att läsa `func.js` och återskapa rätt hashkedja.
+- `crack-yescrypt.sh` – Bonus 2: ordlisteattack mot yescrypt-hashar i `/etc/shadow`-format med John the Ripper.
 - `crackstation.png` – skärmdump från CrackStation-testet.
 - `hashcat.png` – skärmdump från hashcat-körningen.
+- `yescrypt.png` – skärmdump från John the Ripper-körningen mot yescrypt.
 
 ## CrackStation-gräns
 
@@ -60,6 +62,61 @@ Kör:
 ```bash
 python3 solve-pin2.py
 ```
+
+## Bonus 2 – Ordlisteattack mot yescrypt med John the Ripper
+
+### Hashformatet (`$y$`)
+
+Kursens exempelpost från `/etc/shadow`:
+
+```text
+kali:$y$j9T$usaPcD.bDqXgaTaDvVGid1$yhDKc5qBweKjG8AmcQbpkITvu4/2nSYTrT/98SgYln4:20620:0:99999:7:::
+```
+
+| Fält | Betydelse |
+|---|---|
+| `kali` | Användarnamn |
+| `$y$` | Algoritm-ID för yescrypt (jämför `$1$` MD5, `$5$` SHA-256, `$6$` SHA-512 crypt) |
+| `j9T$usaPcD.bDqXgaTaDvVGid1` | Parametrar och salt som gör hashen unik |
+| `yhDKc5qBweKjG8AmcQbpkITvu4/2nSYTrT/98SgYln4` | Digest (själva lösenordshashen) |
+| `20620:0:99999:7:::` | Shadow-policy: dagar sedan ändring, min/max giltighet, varning |
+
+Yescrypt är en minnes- och tidsfördröjande KDF som gör varje gissning dyr, men skyddar inte mot svaga lösenord som finns i en ordlista. John the Ripper läser `$y$` med `--format=crypt` (generic crypt(3); `Cost 1 algorithm 10 = yescrypt` i utskriften).
+
+### Skriptet `crack-yescrypt.sh`
+
+Skriptet är skrivet rakt uppifrån och ned i sex numrerade steg (med svenska kommentarer). Det tar emot en shadow-rad, en fil med shadow-poster eller stdin och:
+
+1. läser in indatan till en tillfällig fil,
+2. extraherar användarnamn + hash (`$1:$2` från `/etc/shadow`-formatet) med `awk` till en tillfällig arbetsfil,
+3. säkerställer att ordlistan finns: `/usr/share/wordlists/rockyou.txt`, eller packar upp `rockyou.txt.gz` till `/tmp/rockyou.txt` (miljövariabeln `WORDLIST` kan användas för att ange en annan ordlista),
+4. slår i förekommande fall samman `/etc/passwd` (eller en passwd-fil angiven som andra argument) med de extraherade posterna via `unshadow`,
+5. kör John the Ripper med ordlistan (`--format=crypt`, `--pot`/`--session` i den tillfälliga mappen) och visar träffen med `john --show`,
+6. städar bort alla tillfälliga arbetsfiler vid avslut.
+
+Inget lösenord, ingen målhash och inget facit är hårdkodat i skriptet.
+
+Kör:
+
+```bash
+chmod +x crack-yescrypt.sh
+./crack-yescrypt.sh 'kali:$y$...:20620:0:99999:7:::'
+# eller: ./crack-yescrypt.sh shadow.txt [passwd.txt]
+# eller: cat shadow.txt | ./crack-yescrypt.sh
+```
+
+### Körning och resultat
+
+Ordlistan i Kali ligger packad som `/usr/share/wordlists/rockyou.txt.gz` (14 344 392 ord). Efter uppackning kördes skriptet mot kursens yescrypt-hash. Hela ordlistan ger en beräknad körtid på drygt 20 timmar på denna CPU (yescrypt är avsiktligt långsam), så körningen begränsades till de första 120 000 orden i oförändrad `rockyou`-ordning – en äkta ordlisteattack utan hårdkodat facit:
+
+```bash
+WORDLIST=/tmp/opencode/rockyou-120k.txt ./crack-yescrypt.sh \
+  'kali:$y$j9T$usaPcD.bDqXgaTaDvVGid1$yhDKc5qBweKjG8AmcQbpkITvu4/2nSYTrT/98SgYln4:20620:0:99999:7:::'
+```
+
+John läste hashen som `Cost 1 algorithm 10 = yescrypt` och knäckte den på **10 min 50 s** (180,2 gissningar/s). `john --show` återgav **kali:kali** (lösenordet `kali` fanns i ordlistan). Detta bekräftar poängen: även en minneskrävande yescrypt-hash knäcks offline om lösenordet är svagt och finns i en ordlista.
+
+![John the Ripper yescrypt-resultat](yescrypt.png)
 
 ## Password policy (för 11-siffriga lösenord)
 
