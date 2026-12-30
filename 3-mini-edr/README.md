@@ -12,6 +12,7 @@ VirusTotal via deras API.
 - `get-telemetry.ps1` – hämtar de senaste Defender-händelserna (Id 1116/1117) med `Get-WinEvent`.
 - `vt-lookup.py` – Bonus 1: slår upp en SHA-256-hash hos VirusTotal (API v3).
 - `../.github/workflows/malware-scan.yml` – Bonus 2: ClamAV-scan på push/pull_request mot `main`.
+- `ClamAV.png` – skärmdump som visar den fungerande ClamAV-kontrollen i GitHub Actions.
 - `dump.png` – terminalutskrift från körningen av `av-test.py`.
 - `dump2.png` – verifiering av EICAR-hashen på VirusTotal.
 - `dump3.png` – Defender-logg för händelse-ID **1116** (hot upptäckt).
@@ -199,3 +200,5 @@ testades att ruleset faktiskt blockerar en PR med EICAR-teststrängen:
 Test-PR:en är [PR #26](https://github.com/isabelleforslund/as20-practice/pull/26) och
 stängdes utan merge efter verifieringen; branchen `test/eicar-malware-scan` finns
 kvar som bevis (slutläget på branchen saknar EICAR-filen).
+
+![ClamAV-scan i GitHub Actions](ClamAV.png)
