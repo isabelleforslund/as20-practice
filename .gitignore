@@ -12,3 +12,7 @@ venv/
 # OS / misc
 .DS_Store
 *.swp
+
+# Generated text output (exclude *.txt, but keep the tracked exercise-2 hash file)
+*.txt
+!2-mini-hash/my_passwords.txt
