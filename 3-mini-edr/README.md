@@ -1,14 +1,16 @@
-# Övning 3 – Mini EDR (G-nivå)
+# Övning 3 – Mini EDR
 
 `av-test.py` skapar en EICAR-testfil (en ofarlig standardsträng som antivirus ska
 reagera på), väntar och kontrollerar sedan om Microsoft Defender har tagit bort
 eller låst filen. `get-telemetry.ps1` läser därefter Defender-händelser ur
-Windows Event Log.
+Windows Event Log. Bonus 1 är `vt-lookup.py`, som slår upp en SHA-256-hash hos
+VirusTotal via deras API.
 
 ## Filer
 
 - `av-test.py` – skapar EICAR-testfilen, skriver ut SHA-256/VirusTotal-länk och kontrollerar resultatet.
 - `get-telemetry.ps1` – hämtar de senaste Defender-händelserna (Id 1116/1117) med `Get-WinEvent`.
+- `vt-lookup.py` – Bonus 1: slår upp en SHA-256-hash hos VirusTotal (API v3).
 - `dump.png` – terminalutskrift från körningen av `av-test.py`.
 - `dump2.png` – verifiering av EICAR-hashen på VirusTotal.
 - `dump3.png` – Defender-logg för händelse-ID **1116** (hot upptäckt).
@@ -90,3 +92,60 @@ de senaste händelserna med ID 1116 (hot upptäckt) och 1117 (åtgärd utförd),
 med tid, nivå och meddelande.
 
 ![Telemetri-output från get-telemetry.ps1](dump5.png)
+
+## Bonus 1 – VirusTotal hash lookup
+
+`vt-lookup.py` tar emot en SHA-256-hash och frågar VirusTotals API v3 om hashen är
+känd eller flaggad som skadlig. Skriptet använder bara Pythons standardbibliotek
+(`urllib.request`, `json`, `re`, `os`), så inga extra paket behövs.
+
+**API-nyckel:** skriptet läser nyckeln från miljövariabeln `VT_API_KEY` – ingen
+nyckel är hårdkodad eller sparad i repot. Sätt den i samma terminal som du kör
+skriptet från:
+
+```powershell
+# PowerShell (Windows)
+$env:VT_API_KEY = "din-nyckel"
+```
+
+```bash
+# bash (Linux/Kali)
+export VT_API_KEY="din-nyckel"
+```
+
+**Körning:**
+
+```bash
+python3 vt-lookup.py 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+```
+
+Eller utan argument, då frågar skriptet efter hashen:
+
+```bash
+python3 vt-lookup.py
+```
+
+**Vad skriptet gör:**
+
+1. Läser hashen från kommandoraden (eller med `input()`).
+2. Kontrollerar att hashen är 64 tecken och bara innehåller hex-tecken (`0-9`, `a-f`) innan något anrop görs.
+3. Gör en HTTP GET mot `https://www.virustotal.com/api/v3/files/<hash>` med API-nyckeln i headern `x-apikey`.
+4. Hanterar statuskoder och skriver ett tydligt meddelande:
+   - **200** – hashen hittades: skriver ut namn, antal detektioner (`malicious`, `suspicious`, `undetected`, `harmless`) och en länk till VirusTotal.
+   - **404** – hashen är inte känd av VirusTotal.
+   - **401** – ogiltig API-nyckel.
+   - **429** – för många anrop (free tier: max 4 anrop/minut och 500/dygn).
+5. Nätverksfel fångas och visas som ett tydligt felmeddelande.
+
+**Testad 2026-12-30** (EICAR-hashen, samma som i G-delen):
+
+```text
+SHA-256     : 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+Namn        : eicar.com-33347
+Detektioner : 66 malicious, 0 suspicious, 2 undetected, 0 harmless
+VirusTotal  : https://www.virustotal.com/gui/file/275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+```
+
+Felfallen testades också: ogiltigt hashformat, saknad `VT_API_KEY`, okänd hash
+(404) och fel nyckel (401). Exakta detektionssiffror kan ändras över tid eftersom
+VirusTotal uppdaterar sina analyser.
